@@ -109,6 +109,8 @@ PyTorch CPU wheels are installed by default. For GPU, install the matching build
 
 See [Model Setup](#model-setup-required-for-ai-predictions) below — place `net_params_best.pkl` inside `models/`.
 
+> ⚠️ **Important:** Right after installation, the `models/` folder does **not** contain the real trained weights (they are gitignored due to file size). Without `net_params_best.pkl` in place, the app will still launch and run — but it silently falls back to a **classical demo heuristic**, not the actual VCNetLite model. This means the artery/vein classification, masks, and tortuosity results you see will **not** be the real/original model output. You must manually copy `net_params_best.pkl` into `models/` (see [Model Setup](#model-setup-required-for-ai-predictions)) to get the actual trained-model results.
+
 ### 4. Run the application
 
 From the project root (`webapp_Artery_vein_Classification/`):
@@ -164,7 +166,7 @@ models/net_params_best.pkl
 | `models/net_params_best.pkl` | **Main model** — VCNetLite weights for live A/V prediction |
 | `models/av_pixel_model.pkl` | Optional sklearn fallback (created by `train_drive`) |
 
-If this file is missing, the site still opens in **demo** mode (classical vessel heuristic). That is **not** VC-Net quality. The UI chip / `/api/health` should show **vcnet** after the `.pkl` is in place.
+If this file is missing, the site still opens in **demo** mode (classical vessel heuristic). That is **not** VC-Net quality — results shown will not reflect the trained model's real predictions. Always check the UI chip / `/api/health` endpoint; it should show **vcnet** (not **demo**) once the `.pkl` is correctly placed and loaded.
 
 Override the checkpoint path if needed:
 
