@@ -1,0 +1,43 @@
+# Git
+.git/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+.env
+*.log
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Runtime uploads / prediction cache
+temp/
+output/
+
+# Optional local datasets (keep README + gitkeep)
+data/**
+!data/.gitkeep
+!data/README.md
+
+# Large checkpoints — copy locally into models/
+*.pkl
+*.pth
+*.pt
+!models/README.md
+!models/train_metrics.json
+!models/vcnet_train_metrics.json
+
+# Secrets
+.env.*

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fundus Artery / Vein Classification</title>
+  <link rel="stylesheet" href="/static/styles.css?v=sep2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <main class="shell">
+    <header class="hero">
+      <p class="eyebrow">VC-Net · Research demo</p>
+      <h1>Fundus Artery / Vein Classification</h1>
+      <p class="lede">
+        Upload a retinal fundus photograph. The model segments vessels and labels
+        <span class="tag artery">artery</span> and
+        <span class="tag vein">vein</span> for download.
+      </p>
+    </header>
+
+    <section class="panel controls" aria-label="Upload">
+      <div class="dropzone" id="dropzone">
+        <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.bmp,.tif,.tiff,image/*" hidden />
+        <div class="drop-inner">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M12 16V4M12 4l-4 4M12 4l4 4" />
+            <path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+          </svg>
+          <p class="drop-title">Drop fundus image here</p>
+          <p class="drop-sub">or click to browse · JPG / PNG · max 20&nbsp;MB</p>
+        </div>
+      </div>
+
+      <div class="meta-row">
+        <p class="file-meta" id="fileMeta">No file selected</p>
+        <div class="status-chip" id="modeChip" title="Inference backend">Checking…</div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn primary" id="runBtn" disabled>Run prediction</button>
+        <button type="button" class="btn ghost" id="clearBtn" disabled>Clear</button>
+        <a class="btn secondary" id="downloadBtn" href="#" download hidden>Download labeled image</a>
+      </div>
+
+      <p class="progress" id="progress" hidden>
+        <span class="spinner" aria-hidden="true"></span>
+        Segmenting vessels… this may take 10–60 seconds on CPU.
+      </p>
+      <p class="error" id="errorBox" hidden></p>
+    </section>
+
+    <section class="results" id="results" hidden aria-live="polite">
+      <div class="result-head">
+        <h2>Results</h2>
+        <ul class="legend">
+          <li><i class="swatch artery"></i> Artery</li>
+          <li><i class="swatch vein"></i> Vein</li>
+          <li><i class="swatch uncertain"></i> Uncertain</li>
+        </ul>
+      </div>
+      <div class="grid">
+        <figure>
+          <figcaption>Original</figcaption>
+          <img id="imgOriginal" alt="Original fundus" />
+        </figure>
+        <figure>
+          <figcaption>A/V label</figcaption>
+          <img id="imgLabel" alt="Artery and vein labeling" />
+        </figure>
+        <figure>
+          <figcaption>Overlay</figcaption>
+          <img id="imgOverlay" alt="Label overlay on fundus" />
+        </figure>
+      </div>
+      <p class="timing" id="timing"></p>
+
+      <div class="sep-block" id="separation">
+        <div class="result-head">
+          <h2>Artery / vein separation</h2>
+          <p class="panel-note">Split vessels (paper Figure 4) — the A/V color map above is unchanged.</p>
+        </div>
+        <div class="grid grid-4">
+          <figure>
+            <figcaption>Separated artery</figcaption>
+            <img id="imgArteryMask" alt="Separated artery vessels" />
+          </figure>
+          <figure>
+            <figcaption>Separated vein</figcaption>
+            <img id="imgVeinMask" alt="Separated vein vessels" />
+          </figure>
+          <figure>
+            <figcaption>Artery skeleton + OD</figcaption>
+            <img id="imgArterySkel" alt="Skeletonized artery with optic disc" />
+          </figure>
+          <figure>
+            <figcaption>Vein skeleton + OD</figcaption>
+            <img id="imgVeinSkel" alt="Skeletonized vein with optic disc" />
+          </figure>
+        </div>
+        <div class="tort-stats" id="tortStats"></div>
+        <div class="actions sep-downloads">
+          <a class="btn ghost" id="dlArtery" href="#" download>Download artery</a>
+          <a class="btn ghost" id="dlVein" href="#" download>Download vein</a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="disclaimer">
+      Research prototype only. Not a medical device. Do not use for clinical diagnosis.
+      Based on VC-Net (vessel-constraint network for multi-center fundus A/V classification).
+    </footer>
+  </main>
+
+  <script src="/static/app.js?v=sep2"></script>
+</body>
+</html>

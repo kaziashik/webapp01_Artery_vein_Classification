@@ -1,0 +1,160 @@
+{
+  "datasets": [
+    "DRIVE_AV"
+  ],
+  "train_dirs": [
+    "D:\\All file\\MMU\\MS.Asyiqin_RA\\Automatic ArteryVein Classification\\data\\DRIVE_AV\\training"
+  ],
+  "metrics": {
+    "D:\\All file\\MMU\\MS.Asyiqin_RA\\Automatic ArteryVein Classification\\data\\DRIVE_AV\\test": {
+      "n": 20,
+      "vessel_dice_mean": 0.04895062688197866,
+      "artery_dice_mean": 0.017607276768006747,
+      "vein_dice_mean": 0.03528597942592577,
+      "uncertain_dice_mean": 0.031771201269142714,
+      "per_image": [
+        {
+          "stem": "0",
+          "vessel_dice": 0.03174035815133747,
+          "artery_dice": 0.0033812341504649195,
+          "vein_dice": 0.023273855702094646,
+          "uncertain_dice": 0.05605095541401274
+        },
+        {
+          "stem": "1",
+          "vessel_dice": 0.020380487426865806,
+          "artery_dice": 0.011318619128466326,
+          "vein_dice": 0.00875435863194599,
+          "uncertain_dice": 0.0
+        },
+        {
+          "stem": "2",
+          "vessel_dice": 0.022945478492945724,
+          "artery_dice": 0.014001244555071561,
+          "vein_dice": 0.010172648470520811,
+          "uncertain_dice": 0.03831041257367387
+        },
+        {
+          "stem": "3",
+          "vessel_dice": 0.019516489966615813,
+          "artery_dice": 0.004966603870525775,
+          "vein_dice": 0.01190003966679889,
+          "uncertain_dice": 0.04771505376344086
+        },
+        {
+          "stem": "4",
+          "vessel_dice": 0.05528760560644627,
+          "artery_dice": 0.02175682675941686,
+          "vein_dice": 0.025304068223123165,
+          "uncertain_dice": 0.04424202992843201
+        },
+        {
+          "stem": "5",
+          "vessel_dice": 0.00626784595027487,
+          "artery_dice": 0.0,
+          "vein_dice": 0.0,
+          "uncertain_dice": 0.0
+        },
+        {
+          "stem": "6",
+          "vessel_dice": 0.00860466717147351,
+          "artery_dice": 0.0006922211646621095,
+          "vein_dice": 0.00013635124079629124,
+          "uncertain_dice": 0.0014139271827500884
+        },
+        {
+          "stem": "7",
+          "vessel_dice": 0.09444351743700669,
+          "artery_dice": 0.035678725522734815,
+          "vein_dice": 0.07525655644241733,
+          "uncertain_dice": 0.03994673768308921
+        },
+        {
+          "stem": "8",
+          "vessel_dice": 0.04649561952440405,
+          "artery_dice": 0.030657042934742168,
+          "vein_dice": 0.013312730298347794,
+          "uncertain_dice": 0.008259587020648967
+        },
+        {
+          "stem": "9",
+          "vessel_dice": 0.18381549126782606,
+          "artery_dice": 0.06104286788668839,
+          "vein_dice": 0.1388386578259996,
+          "uncertain_dice": 0.06459475929311395
+        },
+        {
+          "stem": "10",
+          "vessel_dice": 0.09555247723186373,
+          "artery_dice": 0.021800565199838515,
+          "vein_dice": 0.09010202729561415,
+          "uncertain_dice": 0.04731940599043544
+        },
+        {
+          "stem": "11",
+          "vessel_dice": 0.007104227335274501,
+          "artery_dice": 0.0004349086691794723,
+          "vein_dice": 0.0013217897032582115,
+          "uncertain_dice": 0.015503875968992248
+        },
+        {
+          "stem": "12",
+          "vessel_dice": 0.1002243230251522,
+          "artery_dice": 0.012157028281975518,
+          "vein_dice": 0.09436595150880865,
+          "uncertain_dice": 0.08711433756805807
+        },
+        {
+          "stem": "13",
+          "vessel_dice": 0.056784151117252456,
+          "artery_dice": 0.04693752967510005,
+          "vein_dice": 0.020616056269706525,
+          "uncertain_dice": 0.020612653879186944
+        },
+        {
+          "stem": "14",
+          "vessel_dice": 0.0061376847944759035,
+          "artery_dice": 0.000304228780042592,
+          "vein_dice": 0.00011652974421721144,
+          "uncertain_dice": 0.013415315818893237
+        },
+        {
+          "stem": "15",
+          "vessel_dice": 0.007936789143605997,
+          "artery_dice": 0.0037909558624424585,
+          "vein_dice": 0.005007511266900351,
+          "uncertain_dice": 0.0
+        },
+        {
+          "stem": "16",
+          "vessel_dice": 0.07958810210601161,
+          "artery_dice": 0.04709547370350009,
+          "vein_dice": 0.05414856416233973,
+          "uncertain_dice": 0.06522625356706074
+        },
+        {
+          "stem": "17",
+          "vessel_dice": 0.01798097362093536,
+          "artery_dice": 0.020980901999462027,
+          "vein_dice": 0.0,
+          "uncertain_dice": 0.054491899852724596
+        },
+        {
+          "stem": "18",
+          "vessel_dice": 0.01725012683916742,
+          "artery_dice": 0.0022286605749944283,
+          "vein_dice": 0.0172394108916543,
+          "uncertain_dice": 0.01740506329113924
+        },
+        {
+          "stem": "19",
+          "vessel_dice": 0.1009561214306377,
+          "artery_dice": 0.012919896640826873,
+          "vein_dice": 0.1158524811739718,
+          "uncertain_dice": 0.013801756587202008
+        }
+      ]
+    }
+  },
+  "feature_version": 3
+}

@@ -1,0 +1,24 @@
+{
+  "model": "VCNetLite dual-head U-Net (vessel-gated A/V)",
+  "dataset": "DRIVE_AV training (20) / test",
+  "device": "cpu",
+  "improvements": [
+    "Conservative expert refine with high vessel-head threshold (cuts 2x thick vessels)",
+    "TTA flip average at inference",
+    "Balanced A/V CE + Dice + vessel BCE training",
+    "A/V-co-presence patch sampling",
+    "Resume-safe best checkpoint (never overwrite worse)",
+    "Label decomposition fix for pure blue veins"
+  ],
+  "best_train_val_score_mean_av_dice": 0.4795,
+  "pipeline_eval_drive_test_n4": {
+    "mean_dice_artery": 0.519,
+    "mean_dice_vein": 0.613,
+    "mean_dice_vessel": 0.712
+  },
+  "weights": "webapp/weights/net_params_best.pkl",
+  "arch": "lite",
+  "base": 32,
+  "note": "Paper GT quality still needs Colab GPU + full Res2Net VC-Net (arch=full) for 300+ epochs. CPU lite is lighter dual-head approximation.",
+  "outputs": "output/*_av_label.png from images/"
+}
