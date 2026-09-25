@@ -1,312 +1,146 @@
-# Fundus Artery / Vein Classification Web App
+# VCNetLite: retinal artery–vein classification and optic-disc-referenced vascular geometry
 
-Self-contained research demo: upload a retinal fundus photograph, label **arteries (red)** and **veins (blue)**, then measure optic-disc-referenced tortuosity in the browser.
+Research software for the PeerJ Computer Science manuscript *VCNetLite: An Interactive Lightweight AI System for Retinal Artery–Vein Classification and Optic-Disc-Referenced Vascular Geometry*.
 
-**Stack:** FastAPI + VCNetLite (PyTorch) + static HTML/JS UI
+This is a research and teaching prototype. It is not a medical device and must not be used for diagnosis or clinical decisions.
 
-> ⚠️ **Research prototype only — not for clinical diagnosis.**
+## Description
 
----
+VCNetLite is a lightweight dual-head vessel-constrained U-Net (7.80 million parameters; 29.83 MB checkpoint) wrapped in a browser application. For one colour fundus photograph the program:
 
-## Table of Contents
+1. Classifies each pixel as background, uncertain/crossing, vein, or artery.
+2. Projects the label map into class-specific artery and vein masks.
+3. Skeletonizes those masks.
+4. Estimates an optic-disc circle from image brightness and computes an implementation-specific path-length ratio for each class.
+5. Shows the maps, skeletons, and numbers in a local web page.
 
-- [Overview](#overview)
-- [Project Layout](#project-layout)
-- [Requirements](#requirements)
-- [Quick Start — Run Locally](#quick-start--run-locally)
-- [Model Setup](#model-setup-required-for-ai-predictions)
-- [How to Use the Web App](#how-to-use-the-web-app)
-- [Results Preview](#results-preview)
-- [API Reference](#api)
-- [Configuration](#configuration-environment)
-- [Docker](#docker)
-- [Optional: Train a Checkpoint](#optional-train-a-checkpoint)
-- [Troubleshooting](#troubleshooting)
-- [Disclaimer](#disclaimer)
+The stack is Python, PyTorch, FastAPI, and a static HTML/JavaScript page. Reported experiments were run on CPU only.
 
----
+## Dataset information
 
-## Overview
+Training and evaluation use four public third-party resources. This repository does not redistribute the photographs or expert labels. Download each set from its authors and keep their licences.
 
-This application takes a fundus (retinal) photograph and:
+| Name | What it is | Role in this study | Access |
+| --- | --- | --- | --- |
+| DRIVE | Digital Retinal Images for Vessel Extraction (Staal et al., 2004): 40 colour fundus photographs and binary vessel maps | 20 training images and 20 evaluation images; official train/test split | https://drive.grand-challenge.org |
+| RITE | Retinal Images vessel Tree Extraction (Hu, Abràmoff, and Garvin, 2013): artery–vein labels for the DRIVE photographs | Artery–vein reference standard paired with DRIVE | https://medicine.uiowa.edu/eye/rite-dataset |
+| HRF-AV | High-Resolution Fundus photographs (Odstrčilík et al., 2013; Budai et al., 2013) with artery–vein annotations (Hemelings et al., 2019) | 15 training images and 30 evaluation images; study-defined partition, not an official split | https://www5.cs.fau.de/research/data/fundus-images/ |
+| LES-AV | 22 optic-disc-centred fundus photographs with expert artery–vein labels (Orlando et al., 2018) | 11 training images and 11 evaluation images; study-defined partition | https://doi.org/10.6084/m9.figshare.11857698.v1 |
 
-1. Classifies vessels as **artery** or **vein**
-2. Separates them into individual masks
-3. Extracts vessel skeletons
-4. Computes **optic-disc-referenced tortuosity** per vessel class
+No photograph is in both the training set and an evaluation set. The 46-image training set is DRIVE 20 + HRF-AV 15 + LES-AV 11. Checkpoint selection used nine evaluation images (file stems 0, 1, and 10 in each dataset). The primary reported scores use the other 52 evaluation images. The file `split_manifest.csv` lists every image stem, partition, and study role (`training`, `selection_probe`, or `primary_evaluation`).
 
-The underlying model, **VCNetLite**, is a lightweight dual-head U-Net trained on public artery–vein fundus datasets. The full pipeline — model inference, mask separation, and tortuosity quantification — is wrapped in a FastAPI backend with a simple browser-based upload UI, so the research workflow can be used interactively instead of only offline.
-
----
-
-## Project Layout
+Expected training layout after you download and convert the labels:
 
 ```text
-webapp_Artery_vein_Classification/
-    ├── backend/           # FastAPI, inference, tortuosity, training
-    ├── data/               # optional DRIVE_AV (or images/labels) for training
-    ├── frontend/          # upload UI (HTML, CSS, JS)
-    ├── image/             # README screenshots (UI + result examples)
-    ├── models/            # put net_params_best.pkl here (not on GitHub)
-    ├── temp/              # created at runtime (gitignored)
-    ├── run.py
-    ├── requirements.txt
-    ├── Dockerfile
-    ├── docker-compose.yml
-    ├── .gitignore
-    ├── MODEL_SETUP.md     # how to add the trained .pkl model
-    ├── BACKEND.md         # each backend file + how the API talks to the UI
-    └── README.md          # this file
+data/DRIVE_AV/training/images/
+data/DRIVE_AV/training/label/
+data/DRIVE_AV/training/mask/
+data/DRIVE_AV/training/vessel/
+data/DRIVE_AV/test/images/
+data/HRF_AV/...
+data/LES_AV/...
 ```
 
----
+Label colours used by the code: blue = vein (class 2), red = artery (class 3), green or near-white = uncertain, crossing, or optic-disc core (class 1), other non-white = background (class 0).
+
+## Code information
+
+```text
+backend/app.py            FastAPI server; receives the uploaded photograph
+backend/predict.py        Loads the checkpoint and runs one image
+backend/vcnet_lite.py     Network definition (weights are not in this file)
+backend/preprocess.py     Resize and optional intensity handling
+backend/refine.py         Small-component cleanup after inference
+backend/colorize.py       Class map to red/blue/green images
+backend/tortuosity.py     Masks, skeletons, optic-disc estimate, path-length ratio
+backend/train_vcnet.py    Training script that writes models/net_params_best.pkl
+backend/predict_cli.py    One-image prediction without the browser
+backend/batch_predict.py  Folder prediction
+frontend/                 Upload page (HTML, CSS, JavaScript)
+run.py                    Starts the local server
+requirements.txt          Python dependencies
+split_manifest.csv        Image-level train / selection / evaluation assignments
+models/net_params_best.pkl   Epoch-25 checkpoint (29.83 MB); not stored in Git, supplied in the Zenodo record
+```
+
+GitHub does not contain the photographs or the weight file. Place the checkpoint at `models/net_params_best.pkl`, or set the environment variable `VC_NET_WEIGHTS` to its path. If the file is missing and demo fallback is left on, the site still opens but uses a classical vessel heuristic. That mode was not used for the reported experiments. Set `ALLOW_DEMO_FALLBACK=0` to refuse to start without the real checkpoint.
 
 ## Requirements
 
-- Python **3.10+** (3.11 recommended)
+- Python 3.10 or newer (3.11 was used on the reported host)
 - pip
-- Optional: NVIDIA GPU + CUDA PyTorch for faster inference
-- Optional: Docker Desktop if you prefer containers
+- Packages in `requirements.txt`: FastAPI, Uvicorn, python-multipart, Pillow, NumPy, OpenCV (headless), scikit-image, scikit-learn, PyTorch, and torchvision
+- A trained `net_params_best.pkl` checkpoint (Zenodo record below)
+- Optional: Docker, if you prefer a container
 
-CPU is enough to run the app (a few seconds per image).
+The reported host was an HP EliteBook 830 G5, Intel Core i7-8650U (4 cores, 8 threads, 1.90 GHz), 16 GB RAM, Microsoft Windows 11 Pro (64-bit), CPU-only PyTorch 2.13. No GPU is required. A GPU build of PyTorch can be installed from https://pytorch.org if you want faster informal runs; it is not part of the reported protocol.
 
----
+## Usage instructions
 
-## Quick Start — Run Locally
-
-Follow these steps to get the app running on your machine end-to-end.
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/kaziashik/webapp_Artery_vein_Classification.git
-cd webapp_Artery_vein_Classification
-```
-
-### 2. Create a virtual environment and install dependencies
-
-**Windows (PowerShell)**
+### Run the web application
 
 ```powershell
+git clone https://github.com/kaziashik/webapp01_Artery_vein_Classification.git
+cd webapp01_Artery_vein_Classification
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-**Linux / macOS**
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-```
-
-PyTorch CPU wheels are installed by default. For GPU, install the matching build from [pytorch.org](https://pytorch.org/get-started/locally/) **before** or instead of the `torch` line in `requirements.txt`.
-
-### 3. Add the trained model weights
-
-See [Model Setup](#model-setup-required-for-ai-predictions) below — place `net_params_best.pkl` inside `models/`.
-
-> ⚠️ **Important:** Right after installation, the `models/` folder does **not** contain the real trained weights (they are gitignored due to file size). Without `net_params_best.pkl` in place, the app will still launch and run — but it silently falls back to a **classical demo heuristic**, not the actual VCNetLite model. This means the artery/vein classification, masks, and tortuosity results you see will **not** be the real/original model output. You must manually copy `net_params_best.pkl` into `models/` (see [Model Setup](#model-setup-required-for-ai-predictions)) to get the actual trained-model results.
-
-### 4. Run the application
-
-From the project root (`webapp_Artery_vein_Classification/`):
-
-```bash
-python run.py
-```
-
-Then open your browser at:
-
-```
-http://127.0.0.1:8000
-```
-
-That's it — the upload UI is now live and ready to accept a fundus image.
-
-**Optional flags:**
-
-| Flag | Default | Meaning |
-|------|---------|---------|
-| `--host` | `127.0.0.1` | Use `0.0.0.0` to allow other devices on the LAN |
-| `--port` | `8000` | HTTP port (`PORT` env also works) |
-| `--reload` | off | Auto-reload during UI/backend edits |
-
-Example with custom host/port:
-
-```bash
-python run.py --host 0.0.0.0 --port 8000
-```
-
-**Run from the command line (no browser):**
-
-```bash
-python -m backend.predict_cli --image path/to/fundus.jpg --out av_label.png
-```
-
----
-
-## Model Setup (required for AI predictions)
-
-**A GitHub clone does not include the trained model.** `.pkl` weights are gitignored because they are large. You must copy them in by hand.
-
-Full instructions: **[MODEL_SETUP.md](MODEL_SETUP.md)**
-
-Place the checkpoint here:
-
-```text
-models/net_params_best.pkl
-```
-
-| File | Role |
-|------|------|
-| `models/net_params_best.pkl` | **Main model** — VCNetLite weights for live A/V prediction |
-| `models/av_pixel_model.pkl` | Optional sklearn fallback (created by `train_drive`) |
-
-If this file is missing, the site still opens in **demo** mode (classical vessel heuristic). That is **not** VC-Net quality — results shown will not reflect the trained model's real predictions. Always check the UI chip / `/api/health` endpoint; it should show **vcnet** (not **demo**) once the `.pkl` is correctly placed and loaded.
-
-Override the checkpoint path if needed:
-
-**Windows**
-
-```powershell
-$env:VC_NET_WEIGHTS="D:\path\to\net_params_best.pkl"
-```
-
-**Linux / macOS**
-
-```bash
-export VC_NET_WEIGHTS=/path/to/net_params_best.pkl
-```
-
-To disable demo fallback and require the real model:
+Copy `net_params_best.pkl` into `models/`. Then:
 
 ```powershell
 $env:ALLOW_DEMO_FALLBACK="0"
+python run.py
 ```
 
----
+Open http://127.0.0.1:8000 . Choose a JPG or PNG fundus photograph (maximum 20 MB) and run prediction. The page returns the label map, overlay, artery and vein masks, skeletons, and the path-length ratios. Confirm that the status chip (or http://127.0.0.1:8000/api/health ) reports mode `vcnet`, not `demo`.
 
-## How to Use the Web App
+On Linux or macOS, create the environment with `python3 -m venv .venv` and `source .venv/bin/activate`, and export variables with `export ALLOW_DEMO_FALLBACK=0`.
 
-1. Drop or browse a JPG/PNG fundus image (max 20 MB).
-2. Click **Run prediction**.
-3. Inspect the original image, A/V label map, overlay, separated masks, skeletons, and tortuosity cards.
-4. Download the labeled map or the artery/vein masks.
+Command-line prediction without the browser:
 
-**Colors:** 🔴 red = artery · 🔵 blue = vein · 🟢 green = uncertain / crossing
-
-### Upload Screen
-
-The upload page lets you drag and drop or browse for a fundus photograph before running inference.
-
-![Upload UI](image/fig10_ui_upload.png)
-
----
-
-## Results Preview
-
-Once an image is processed, the app returns the artery/vein classification, separated vessel masks, skeletons, and tortuosity measurements directly in the browser.
-
-**Example 1**
-
-![Result Example 1](image/fig11_ui_result_ex1.png)
-
-**Example 2**
-
-![Result Example 2](image/fig12_ui_result_ex2.png)
-
-**Example 3**
-
-![Result Example 3](image/fig13_ui_result_ex3.png)
-
----
-
-## API
-
-How the photo is received and how JSON maps to the page: **[BACKEND.md](BACKEND.md)**.
-
-| Method | Path | Description |
-|--------|------|-------------|
-| GET | `/` | Upload UI |
-| GET | `/api/health` | Mode, device, weights status |
-| POST | `/api/predict` | Multipart field `file` → JSON (Base64 images + tortuosity) |
-| GET | `/api/download/{job_id}?kind=label` | PNG download (`label`, `overlay`, `original`, `artery_mask`, `vein_mask`, …) |
-
----
-
-## Configuration (environment)
-
-| Variable | Default | Meaning |
-|----------|---------|---------|
-| `VC_NET_WEIGHTS` | `models/net_params_best.pkl` | Checkpoint path |
-| `VC_NET_DEVICE` | `auto` | `auto` / `cpu` / `cuda` |
-| `VC_NET_NUM_CLASS` | `4` | Output classes (DRIVE = 4) |
-| `MAX_UPLOAD_MB` | `20` | Upload size limit |
-| `MAX_SIDE` | `1024` | Resize long side before inference |
-| `ALLOW_DEMO_FALLBACK` | `1` | Allow classical demo without weights |
-| `HOST` | `127.0.0.1` | Bind address |
-| `PORT` | `8000` | Bind port |
-| `VC_NET_ROOT` | `vendor/VC-Net-master` | Optional full VC-Net code (full-arch training only) |
-
----
-
-## Docker
-
-From `webapp_Artery_vein_Classification/`:
-
-```bash
-docker compose up --build
+```powershell
+python -m backend.predict_cli --image path\to\fundus.png --out av_label.png
 ```
 
-Then open **http://127.0.0.1:8000**
+### Train the reported checkpoint
 
-Or:
+Put the converted training folders under `data/` as shown above, then from the project root:
 
-```bash
-docker build -t av-webapp .
-docker run --rm -p 8000:8000 -v ${PWD}/models:/app/models av-webapp
+```powershell
+python -m backend.train_vcnet --arch lite --epochs 45 --batch-size 1 --patch-size 384
 ```
 
-Mount `models/` so the container can read `net_params_best.pkl` without baking weights into the image.
+The script keeps the checkpoint with the highest mean artery–vein Dice on the nine-image selection probe and writes `models/net_params_best.pkl`. The manuscript checkpoint is epoch 25 of the 45-epoch CPU run. Re-training will not bit-match that file unless the same data order, software build, and hardware are used. For exact reproduction of the tables, evaluate the released epoch-25 file rather than a new training run.
 
----
+## Methodology
 
-## Optional: Train a Checkpoint
+1. Decode expert colour labels to four classes and build a field-of-view mask.
+2. Resize HRF and LES-AV images so the long side is at most 896 pixels for training and 1024 pixels for inference. Use bilinear interpolation for photographs and nearest-neighbour interpolation for labels. Leave DRIVE at native size when it is already smaller.
+3. Sample 384×384 training patches, keeping the window with the most balanced artery and vein pixel counts. Augment with rotation (±35°), flips (probability 0.5), and colour jitter. Do not apply contrast-limited adaptive histogram equalisation.
+4. Train VCNetLite (U-Net width 32) with Adam (learning rate 7×10^−5, weight decay 10^−5, polynomial decay of power 0.9) for 45 epochs, batch size 1. The loss is 0.55 × class-weighted artery–vein cross-entropy + 0.30 × vessel binary cross-entropy + 0.40 × soft Dice.
+5. Every five epochs, score nine held-out selection images by the mean of artery Dice and vein Dice. Keep epoch 25, the maximum of that score in the reported run.
+6. At inference, average the four flip orientations, refine small components, project classes {1, 3} to the artery mask and {1, 2} to the vein mask, skeletonize, and compute the optic-disc-referenced path-length ratio.
+7. Report artery, vein, and vessel Dice on the 52 images that did not enter checkpoint selection. Also report vessel specificity, vessel accuracy, and artery–vein pixel accuracy. Treat published VC-Net, U-Net, and RRWNet numbers as context only; they were not re-run on this protocol.
 
-Put DRIVE-AV under `data/DRIVE_AV/training/{images,label,mask,vessel}` then:
+## Citations
 
-```bash
-# CPU-friendly dual-head U-Net (recommended without GPU)
-python -m backend.train_vcnet --arch lite --epochs 60 --batch-size 2 --patch-size 384
-```
+If you use this code or the trained checkpoint, cite the manuscript and the datasets you actually download:
 
-The best checkpoint is written to `models/net_params_best.pkl`.
+- Staal J, Abràmoff MD, Niemeijer M, Viergever MA, van Ginneken B. 2004. Ridge-based vessel segmentation in color images of the retina. *IEEE Transactions on Medical Imaging* 23:501–509. https://doi.org/10.1109/TMI.2004.825627
+- Hu Q, Abràmoff MD, Garvin MK. 2013. Automated separation of binary overlapping trees in low-contrast color retinal images. *MICCAI 2013*, LNCS 8150:436–443. https://doi.org/10.1007/978-3-642-40763-5_54
+- Odstrčilík J, et al. 2013. Retinal vessel segmentation by improved matched filtering: evaluation on a new high-resolution fundus image database. *IET Image Processing* 7:373–383. https://doi.org/10.1049/iet-ipr.2012.0455
+- Budai A, Bock R, Maier A, Hornegger J, Michelson G. 2013. Robust vessel segmentation in fundus images. *International Journal of Biomedical Imaging* 2013:154860. https://doi.org/10.1155/2013/154860
+- Hemelings R, et al. 2019. Artery–vein segmentation in fundus images using a fully convolutional network. *Computerized Medical Imaging and Graphics* 76:101636. https://doi.org/10.1016/j.compmedimag.2019.05.004
+- Orlando JI, et al. 2018. Towards a glaucoma risk index based on simulated hemodynamics from fundus images. *MICCAI 2018*, LNCS 11071:65–73. https://doi.org/10.1007/978-3-030-00934-2_8
 
-Sklearn fallback (no PyTorch training):
+Code archive: https://github.com/kaziashik/webapp01_Artery_vein_Classification  
+Persistent archive (checkpoint, split manifest, and code snapshot): https://doi.org/10.5281/zenodo.22675774
 
-```bash
-python -m backend.train_drive --datasets DRIVE_AV
-```
+## License and contribution guidelines
 
----
+Application code in this repository is released for research reproduction of the accompanying manuscript. The fundus photographs and expert labels are not included; they remain under the licences of DRIVE, RITE, HRF, and LES-AV, and must be obtained from those sources.
 
-## Troubleshooting
-
-| Symptom | Fix |
-|---------|-----|
-| UI shows **Demo mode** | Add `models/net_params_best.pkl` and restart |
-| `Inference failed: No module named 'utils'` | Fixed in current `predict.py` (patch inference no longer needs VC-Net-master). Restart the server after updating. |
-| `ModuleNotFoundError: torch` | `pip install -r requirements.txt` inside the venv |
-| Slow first request | Normal on CPU; later requests reuse the warm-loaded model |
-| Port already in use | `python run.py --port 8001` |
-| CUDA not used | `pip install` the CUDA wheel from pytorch.org; set `VC_NET_DEVICE=cuda` |
-
----
-
-## Disclaimer
-
-This is a **research / teaching demo**. It is not a medically validated device and must not be used for clinical decisions.
+To report a defect or propose a change, open an issue or a pull request on https://github.com/kaziashik/webapp01_Artery_vein_Classification . Please describe the operating system, Python version, whether `net_params_best.pkl` was loaded (`vcnet` versus `demo`), and the image size you used. Do not upload clinical images or identifiable patient data.
