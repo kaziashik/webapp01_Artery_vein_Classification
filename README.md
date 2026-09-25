@@ -60,7 +60,7 @@ frontend/                 Upload page (HTML, CSS, JavaScript)
 run.py                    Starts the local server
 requirements.txt          Python dependencies
 split_manifest.csv        Image-level train / selection / evaluation assignments
-models/net_params_best.pkl   Epoch-25 checkpoint (29.83 MB); not stored in Git, supplied in the Zenodo record
+models/net_params_best.pkl   Epoch-25 checkpoint (29.83 MB); not stored in Git; uploaded as a separate supplemental file
 ```
 
 GitHub does not contain the photographs or the weight file. Place the checkpoint at `models/net_params_best.pkl`, or set the environment variable `VC_NET_WEIGHTS` to its path. If the file is missing and demo fallback is left on, the site still opens but uses a classical vessel heuristic. That mode was not used for the reported experiments. Set `ALLOW_DEMO_FALLBACK=0` to refuse to start without the real checkpoint.
@@ -70,7 +70,7 @@ GitHub does not contain the photographs or the weight file. Place the checkpoint
 - Python 3.10 or newer (3.11 was used on the reported host)
 - pip
 - Packages in `requirements.txt`: FastAPI, Uvicorn, python-multipart, Pillow, NumPy, OpenCV (headless), scikit-image, scikit-learn, PyTorch, and torchvision
-- A trained `net_params_best.pkl` checkpoint (Zenodo record below)
+- A trained `net_params_best.pkl` checkpoint (supplemental file supplied with the manuscript; not in this Git repository)
 - Optional: Docker, if you prefer a container
 
 The reported host was an HP EliteBook 830 G5, Intel Core i7-8650U (4 cores, 8 threads, 1.90 GHz), 16 GB RAM, Microsoft Windows 11 Pro (64-bit), CPU-only PyTorch 2.13. No GPU is required. A GPU build of PyTorch can be installed from https://pytorch.org if you want faster informal runs; it is not part of the reported protocol.
@@ -137,7 +137,7 @@ If you use this code or the trained checkpoint, cite the manuscript and the data
 - Orlando JI, et al. 2018. Towards a glaucoma risk index based on simulated hemodynamics from fundus images. *MICCAI 2018*, LNCS 11071:65–73. https://doi.org/10.1007/978-3-030-00934-2_8
 
 Code archive: https://github.com/kaziashik/webapp01_Artery_vein_Classification  
-Persistent archive (checkpoint, split manifest, and code snapshot): https://doi.org/10.5281/zenodo.22675774
+The epoch-25 checkpoint (`net_params_best.pkl`), `split_manifest.csv`, and a snapshot of this code are supplemental files of the manuscript. The checkpoint is uploaded separately because it is 29.83 MB.
 
 ## License and contribution guidelines
 
